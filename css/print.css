@@ -1,0 +1,27 @@
+/* FootArch v2 — A4 결과지 인쇄. 인쇄 시 #printRoot 만 보이게 한다. */
+@page { size: A4 portrait; margin: 12mm; }
+.sheet { background: #fff; color: #111; font-size: 11pt; line-height: 1.45; }
+.sheet h1 { font-size: 17pt; margin: 0 0 2mm; color: #0c4fb8; }
+.sheet h2 { font-size: 12pt; margin: 5mm 0 2mm; border-bottom: 2px solid #1769e0; padding-bottom: 1mm; }
+.sheet .meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1mm 4mm; font-size: 10pt; }
+.sheet .meta b { color: #555; font-weight: 600; margin-right: 2mm; }
+.sheet table { width: 100%; border-collapse: collapse; font-size: 10.5pt; }
+.sheet th, .sheet td { border: 1px solid #9db6d9; padding: 1.3mm 2mm; text-align: center; }
+.sheet th { background: #e6effc; }
+.sheet td:first-child, .sheet th:first-child { text-align: left; }
+.sheet tr.hl td { background: #fff1bd; font-weight: 700; }
+.sheet .two { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+.sheet .two svg { width: 100%; height: auto; }
+.sheet .foot { font-size: 9pt; color: #555; margin-top: 6mm; }
+.sheet ul { margin: 0; padding-left: 5mm; }
+.sheet .gbox { border: 1px solid #9db6d9; border-radius: 2mm; padding: 2mm 3mm; text-align: center; }
+.sheet .gbox .v { font-size: 20pt; font-weight: 800; color: #0c4fb8; }
+@media print {
+  html { font-size: 12pt !important; }
+  body { background: #fff !important; min-height: 0; }
+  .app, .mask, .toast { display: none !important; }
+  #printRoot { display: block !important; }
+  .sheet { page-break-inside: avoid; }
+  .sheet svg { break-inside: avoid; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

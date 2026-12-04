@@ -94,6 +94,22 @@ ol.legend li.on{background:var(--surface2);outline:2px solid var(--accent)}
 .lmpanel .x{float:right;padding:8px 14px;min-height:36px;font-size:13px}
 ol.steps>li.flash{outline:2px solid var(--accent);outline-offset:4px;border-radius:8px}
 @media (max-width:520px){.lmpanel dl{grid-template-columns:1fr}.lmpanel dt{margin-top:4px}}
+.guidefig{margin:10px 0 0;padding:0}
+.guidefig .zoomimg{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface2);cursor:zoom-in;line-height:0}
+.guidefig .zoomimg:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.guidefig img{display:block;width:100%;height:auto;aspect-ratio:3/2}
+.guidefig figcaption{font-size:12.5px;color:var(--muted);margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.lightbox{position:fixed;inset:0;z-index:1000;background:rgba(10,20,35,.94);display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+.lightbox[hidden]{display:none}
+.lb-bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;align-items:center;padding:8px 12px;color:#fff;font-size:13px;flex:0 0 auto}
+.lb-bar .lb-hint{margin-right:auto;opacity:.85;flex:1 1 100%;order:3}
+@media (min-width:640px){.lb-bar .lb-hint{flex:1 1 auto;order:0}}
+.lb-bar button{white-space:nowrap;min-height:44px;min-width:44px;padding:8px 14px;font-size:14px;background:#fff;color:#102030;border:1px solid #fff;border-radius:10px;cursor:pointer}
+.lb-bar button:focus-visible{outline:3px solid #7cc4ff;outline-offset:2px}
+.lb-stage{flex:1 1 auto;min-height:0;overflow:auto;display:flex;padding:0 12px 12px;-webkit-overflow-scrolling:touch}
+.lb-stage img{margin:auto;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;background:#fff;border-radius:8px;cursor:zoom-in}
+.lightbox.zoom .lb-stage img{max-width:none;max-height:none;width:1536px;cursor:zoom-out}
+body.lb-open{overflow:hidden}
 .lmhint{font-size:12.5px;color:var(--muted);margin:6px 0 0}
 .photo{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .photo img{display:block;width:100%;height:auto;background:#fff}
@@ -202,7 +218,10 @@ td.out{color:var(--warn)}
         <li><b>엄지발가락 아래 볼록한 뼈</b> — 엄지발가락이 시작되는 발볼 안쪽의 가장 넓은 곳이에요. 스팬을 재는 끝점이에요.</li>
         <li><b>가장 긴 발가락 끝</b> — 보통 엄지발가락이고, 사람에 따라 둘째 발가락이에요. 발 길이를 재는 끝점이에요.</li>
       </ol>
-    <p class="tip" style="margin:8px 0 0"><a href="images/measure-guide.webp" target="_blank" rel="noopener">전체 안내를 인포그래픽 한 장으로 크게 보기 →</a></p>
+    <figure class="guidefig">
+      <button type="button" class="zoomimg" id="guideOpen" aria-haspopup="dialog" aria-label="발 아치 측정 가이드 이미지 크게 보기"><img src="images/measure-guide-v2.webp" width="1536" height="1024" loading="lazy" alt="발 아치 측정 가이드: 5개 측정 위치(① 뒤꿈치 끝, ② 안쪽 복사뼈는 길잡이, ③ 주상골 결절은 아치 높이 측정점, ④ 엄지발가락 아래 볼록한 뼈, ⑤ 가장 긴 발가락 끝)와 7단계 측정 순서"></button>
+      <figcaption>종합 안내 이미지 — 눌러서 크게 보기 <a href="images/measure-guide-v2.webp" target="_blank" rel="noopener">새 탭에서 열기</a></figcaption>
+    </figure>
     <h3>이제 순서대로 재 봐요</h3>
     <ol class="steps">
       <li><b>체중</b>
@@ -271,6 +290,14 @@ td.out{color:var(--warn)}
   </section>
 </div>
 
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="발 아치 측정 가이드 크게 보기" hidden>
+  <div class="lb-bar">
+    <span class="lb-hint">작은 글자는 "글자 크게"를 누르거나 이미지를 눌러 확대하세요 (옆으로 밀어서 보기)</span>
+    <button type="button" id="lbZoom" aria-pressed="false" aria-label="글자 크게 보기(원본 크기)">글자 크게</button>
+    <button type="button" id="lbClose" aria-label="크게 보기 닫기">닫기 ✕</button>
+  </div>
+  <div class="lb-stage" id="lbStage"><img id="lbImg" src="images/measure-guide-v2.webp" width="1536" height="1024" alt="발 아치 측정 가이드 큰 이미지"></div>
+</div>
 <script>
 const KEY='footarch.records.v1';
 const $=s=>document.querySelector(s);
@@ -411,6 +438,46 @@ $('#btnClear').addEventListener('click',()=>{
 $('#form').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName!=='TEXTAREA'){e.preventDefault();onSave();}});
 
 resetForm();render();
+
+// 종합 안내 이미지 크게 보기: 클릭/터치로 열기, 닫기 버튼·ESC·배경 클릭으로 닫기
+(function(){
+  const box=document.getElementById('lightbox'),openBtn=document.getElementById('guideOpen');
+  const closeBtn=document.getElementById('lbClose'),zoomBtn=document.getElementById('lbZoom');
+  const stage=document.getElementById('lbStage'),img=document.getElementById('lbImg');
+  if(!box||!openBtn)return;
+  let lastFocus=null;
+  function setZoom(on){
+    box.classList.toggle('zoom',on);
+    zoomBtn.setAttribute('aria-pressed',on?'true':'false');
+    zoomBtn.setAttribute('aria-label',on?'화면에 맞추어 보기':'글자 크게 보기(원본 크기)');
+    zoomBtn.textContent=on?'화면에 맞춤':'글자 크게';
+    if(on){stage.scrollLeft=Math.max(0,(stage.scrollWidth-stage.clientWidth)/2);}
+  }
+  function open(){
+    lastFocus=document.activeElement;setZoom(false);
+    box.hidden=false;document.body.classList.add('lb-open');closeBtn.focus();
+  }
+  function close(){
+    box.hidden=true;document.body.classList.remove('lb-open');
+    if(lastFocus&&lastFocus.focus)lastFocus.focus();
+  }
+  openBtn.addEventListener('click',open);
+  closeBtn.addEventListener('click',close);
+  zoomBtn.addEventListener('click',()=>setZoom(!box.classList.contains('zoom')));
+  img.addEventListener('click',()=>setZoom(!box.classList.contains('zoom')));
+  // 배경(이미지·버튼 바깥) 클릭으로 닫기
+  box.addEventListener('click',e=>{if(e.target===box||e.target===stage)close();});
+  document.addEventListener('keydown',e=>{
+    if(box.hidden)return;
+    if(e.key==='Escape'){e.preventDefault();close();return;}
+    if(e.key==='Tab'){ // 대화상자 안에서만 포커스 이동
+      const f=[zoomBtn,closeBtn],i=f.indexOf(document.activeElement);
+      if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus();}
+      else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus();}
+      else if(i<0){e.preventDefault();f[0].focus();}
+    }
+  });
+})();
 
 // 발 그림의 번호(1~5): 선택하면 그림·설명 목록 강조와 상세 패널이 함께 열립니다
 (function(){
